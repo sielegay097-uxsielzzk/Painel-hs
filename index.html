@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel HS - Free Fire</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* TELA DE LOGIN */
+        .login-container {
+            background: rgba(20, 20, 40, 0.95);
+            border: 2px solid #00ff88;
+            border-radius: 15px;
+            padding: 40px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 0 30px rgba(0, 255, 136, 0.5);
+            z-index: 1000;
+        }
+
+        .login-container.hidden {
+            display: none;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .login-header h1 {
+            color: #00ff88;
+            font-size: 28px;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(0, 255, 136, 0.8);
+        }
+
+        .login-header p {
+            color: #aaa;
+            font-size: 12px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #00ff88;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid #00ff88;
+            border-radius: 5px;
+            color: #fff;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #00ff00;
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.5);
+            background: rgba(0, 255, 136, 0.1);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #00ff88 0%, #00cc6f 100%);
+            border: none;
+            border-radius: 5px;
+            color: #000;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.5);
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 30px rgba(0, 255, 136, 0.8);
+        }
+
+        .login-btn:active {
+            transform: translateY(0);
+        }
+
+        .error-message {
+            color: #ff4444;
+            font-size: 12px;
+            margin-top: 10px;
+            text-align: center;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        /* PAINEL FLUTUANTE */
+        .floating-panel {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 350px;
+            background: rgba(20, 20, 40, 0.98);
+            border: 2px solid #00ff88;
+            border-radius: 15px;
+            box-shadow: 0 0 30px rgba(0, 255, 136, 0.6);
+            z-index: 9999;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .floating-panel.show {
+            display: flex;
+        }
+
+        .floating-panel.minimized {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+        }
+
+        .floating-panel.minimized .panel-content {
+            display: none;
+        }
+
+        .floating-panel.minimized .panel-tabs {
+            display: none;
+        }
+
+        .floating-panel.minimized .panel-header {
+            height: 60px;
+            border-radius: 50%;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* HEADER DO PAINEL */
+        .panel-header {
+            background: linear-gradient(135deg, #00ff88 0%, #00cc6f 100%);
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: grab;
+            border-bottom: 2px solid #00ff88;
+        }
+
+        .panel-header:active {
+            cursor: grabbing;
+        }
+
+        .panel-title {
+            color: #000;
+            font-weight: bold;
+            font-size: 16px;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        .panel-logo {
+            width: 40px;
+            height: 40px;
+            background: #000;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #00ff88;
+            font-weight: bold;
+            font-size: 20px;
+            border: 2px solid #00ff88;
+        }
+
+        .panel-controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .panel-btn {
+            width: 30px;
+            height: 30px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid #fff;
+            border-radius: 5px;
+            color: #fff;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .panel-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.1);
+        }
+
+        /* ABAS */
+        .panel-tabs {
+            display: flex;
+            border-bottom: 2px solid #00ff88;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            background: transparent;
+            border: none;
+            color: #00ff88;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab-btn.active {
+            background: rgba(0, 255, 136, 0.2);
+            border-bottom: 3px solid #00ff88;
+            color: #fff;
+        }
+
+        .tab-btn:hover {
+            background: rgba(0, 255, 136, 0.1);
+        }
+
+        /* CONTEÚDO DO PAINEL */
+        .panel-content {
+            padding: 15px;
+            max-height: 350px;
+            overflow-y: auto;
+            color: #00ff88;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .function-item {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid #00ff88;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+        }
+
+        .function-item:hover {
+            background: rgba(0, 255, 136, 0.1);
+            border-color: #00ff00;
+        }
+
+        .function-name {
+            font-weight: bold;
+            color: #fff;
+            font-size: 13px;
+        }
+
+        /* TOGGLE SWITCH */
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 24px;
+            background: #444;
+            border-radius: 12px;
+            cursor: pointer;
+            border: 2px solid #666;
+            transition: all 0.3s;
+        }
+
+        .toggle-switch.active {
+            background: #00ff88;
+            border-color: #00ff88;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 18px;
+            height: 18px;
+            background: #fff;
+            border-radius: 50%;
+            transition: all 0.3s;
+        }
+
+        .toggle-switch.active .toggle-slider {
+            left: 26px;
+            background: #000;
+        }
+
+        /* ABA INFO */
+        .info-section {
+            text-align: center;
+            color: #00ff88;
+        }
+
+        .info-section h3 {
+            margin-bottom: 15px;
+            color: #fff;
+            font-size: 14px;
+        }
+
+        .info-item {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid #00ff88;
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 10px;
+            font-size: 12px;
+        }
+
+        .info-item strong {
+            color: #fff;
+        }
+
+        .exit-btn {
+            width: 100%;
+            padding: 10px;
+            background: linear-gradient(135deg, #ff4444 0%, #cc0000 100%);
+            border: none;
+            border-radius: 5px;
+            color: #fff;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 15px;
+        }
+
+        .exit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 20px rgba(255, 68, 68, 0.6);
+        }
+
+        /* SCROLLBAR */
+        .panel-content::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .panel-content::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+        }
+
+        .panel-content::-webkit-scrollbar-thumb {
+            background: #00ff88;
+            border-radius: 10px;
+        }
+
+        .panel-content::-webkit-scrollbar-thumb:hover {
+            background: #00ff00;
+        }
+
+        /* RESPONSIVO */
+        @media (max-width: 480px) {
+            .floating-panel {
+                width: 90%;
+                right: 5%;
+                left: 5%;
+            }
+
+            .login-container {
+                width: 90%;
+                margin: 20px;
+            }
+        }
+
+        /* ANIMAÇÕES */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .floating-panel.show {
+            animation: slideIn 0.3s ease-out;
+        }
+
+        /* ESTILO PARA PAINEL SEMPRE VISÍVEL */
+        .always-on-top {
+            position: fixed;
+            z-index: 99999 !important;
+            opacity: 0.9;
+        }
+
+        .always-on-top:hover {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <!-- TELA DE LOGIN -->
+    <div class="login-container" id="loginContainer">
+        <div class="login-header">
+            <h1>🎮 PAINEL HS</h1>
+            <p>Free Fire Control Panel</p>
+        </div>
+        <form onsubmit="fazerLogin(event)">
+            <div class="form-group">
+                <label for="usuario">Usuário:</label>
+                <input type="text" id="usuario" placeholder="Digite seu usuário" required>
+            </div>
+            <div class="form-group">
+                <label for="senha">Senha:</label>
+                <input type="password" id="senha" placeholder="Digite sua senha" required>
+            </div>
+            <button type="submit" class="login-btn">ENTRAR</button>
+            <div class="error-message" id="errorMessage"></div>
+        </form>
+    </div>
+
+    <!-- PAINEL FLUTUANTE -->
+    <div class="floating-panel" id="floatingPanel">
+        <div class="panel-header" id="panelHeader">
+            <div class="panel-logo">S</div>
+            <div class="panel-title">PAINEL HS</div>
+            <div class="panel-controls">
+                <button class="panel-btn" onclick="minimizarPainel()" title="Minimizar">−</button>
+                <button class="panel-btn" onclick="fecharPainel()" title="Fechar">✕</button>
+                <button class="panel-btn" onclick="alternarSobreOutros()" id="topBtn" title="Sempre no topo">↑</button>
+            </div>
+        </div>
+
+        <div class="panel-tabs">
+            <button class="tab-btn active" onclick="mudarAba('aimbot')">AIMBOT</button>
+            <button class="tab-btn" onclick="mudarAba('norecoil')">NORECOIL</button>
+            <button class="tab-btn" onclick="mudarAba('info')">INFO</button>
+        </div>
+
+        <div class="panel-content">
+            <!-- ABA 1: AIMBOT -->
+            <div id="aimbot" class="tab-content active">
+                <div class="function-item">
+                    <span class="function-name">AIMBOT FULL</span>
+                    <div class="toggle-switch" onclick="toggleFuncao(this)">
+                        <div class="toggle-slider"></div>
+                    </div>
+                </div>
+                <div class="function-item">
+                    <span class="function-name">2X TRICK</span>
+                    <div class="toggle-switch" onclick="toggleFuncao(this)">
+                        <div class="toggle-slider"></div>
+                    </div>
+                </div>
+                <div class="function-item">
+                    <span class="function-name">AIMFOV - 120</span>
+                    <div class="toggle-switch" onclick="toggleFuncao(this)">
+                        <div class="toggle-slider"></div>
+                    </div>
+                </div>
+                <div class="function-item">
+                    <span class="function-name">NAO PASSA CABEÇA</span>
+                    <div class="toggle-switch" onclick="toggleFuncao(this)">
+                        <div class="toggle-slider"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ABA 2: NORECOIL -->
+            <div id="norecoil" class="tab-content">
+                <div class="function-item">
+                    <span class="function-name">NORECOIL</span>
+                    <div class="toggle-switch" onclick="toggleFuncao(this)">
+                        <div class="toggle-slider"></div>
+                    </div>
+                </div>
+                <div class="function-item">
+                    <span class="function-name">FOV_RADIUS THEN 120</span>
+                    <div class="toggle-switch" onclick="toggleFuncao(this)">
+                        <div class="toggle-slider"></div>
+                    </div>
+                </div>
+                <div class="function-item">
+                    <span class="function-name">120FPS MIRA</span>
+                    <div class="toggle-switch" onclick="toggleFuncao(this)">
+                        <div class="toggle-slider"></div>
+                    </div>
+                </div>
+                <div class="function-item">
+                    <span class="function-name">NORECOIL</span>
+                    <div class="toggle-switch" onclick="toggleFuncao(this)">
+                        <div class="toggle-slider"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ABA 3: INFO -->
+            <div id="info" class="tab-content">
+                <div class="info-section">
+                    <h3>ℹ️ INFORMAÇÕES</h3>
+                    <div class="info-item">
+                        <strong>Painel HS v1.0</strong><br>
+                        Desenvolvido para Free Fire
+                    </div>
+                    <div class="info-item">
+                        <strong>Desenvolvedor:</strong><br>
+                        sielzzk
+                    </div>
+                    <div class="info-item">
+                        <strong>Status:</strong><br>
+                        ✅ Online e Funcionando
+                    </div>
+                    <div class="info-item">
+                        <strong>Versão:</strong><br>
+                        1.0 - Free Fire Panel
+                    </div>
+                    <button class="exit-btn" onclick="sair()">SAIR</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let usuarioLogado = false;
+        let painelMinimizado = false;
+        let sempreNoTopo = false;
+        let posicaoX = 0;
+        let posicaoY = 0;
+        let arrastandoPainel = false;
+        let offsetX = 0;
+        let offsetY = 0;
+
+        // LOGIN
+        function fazerLogin(event) {
+            event.preventDefault();
+            const usuario = document.getElementById('usuario').value;
+            const senha = document.getElementById('senha').value;
+            const errorMsg = document.getElementById('errorMessage');
+
+            if (usuario === 'sielzzk' && senha === '123') {
+                usuarioLogado = true;
+                document.getElementById('loginContainer').classList.add('hidden');
+                document.getElementById('floatingPanel').classList.add('show');
+                errorMsg.classList.remove('show');
+                iniciarPainel();
+            } else {
+                errorMsg.textContent = '❌ Usuário ou senha incorretos!';
+                errorMsg.classList.add('show');
+            }
+        }
+
+        // INICIALIZAR PAINEL
+        function iniciarPainel() {
+            const header = document.getElementById('panelHeader');
+            
+            // Fazer painel arrastável
+            header.addEventListener('mousedown', iniciarArrastamento);
+            document.addEventListener('mousemove', arrastando);
+            document.addEventListener('mouseup', pararArrastamento);
+        }
+
+        function iniciarArrastamento(e) {
+            arrastandoPainel = true;
+            const panel = document.getElementById('floatingPanel');
+            const rect = panel.getBoundingClientRect();
+            offsetX = e.clientX - rect.left;
+            offsetY = e.clientY - rect.top;
+        }
+
+        function arrastando(e) {
+            if (!arrastandoPainel) return;
+            const panel = document.getElementById('floatingPanel');
+            panel.style.right = 'auto';
+            panel.style.bottom = 'auto';
+            panel.style.left = (e.clientX - offsetX) + 'px';
+            panel.style.top = (e.clientY - offsetY) + 'px';
+        }
+
+        function pararArrastamento() {
+            arrastandoPainel = false;
+        }
+
+        // MINIMIZAR PAINEL
+        function minimizarPainel() {
+            const panel = document.getElementById('floatingPanel');
+            painelMinimizado = !painelMinimizado;
+            panel.classList.toggle('minimized');
+        }
+
+        // FECHAR PAINEL
+        function fecharPainel() {
+            const panel = document.getElementById('floatingPanel');
+            panel.classList.remove('show');
+            painelMinimizado = false;
+        }
+
+        // ALTERNAR SEMPRE NO TOPO
+        function alternarSobreOutros() {
+            const panel = document.getElementById('floatingPanel');
+            const btn = document.getElementById('topBtn');
+            
+            sempreNoTopo = !sempreNoTopo;
+            
+            if (sempreNoTopo) {
+                panel.classList.add('always-on-top');
+                btn.style.background = 'rgba(0, 255, 136, 0.5)';
+                btn.style.color = '#000';
+            } else {
+                panel.classList.remove('always-on-top');
+                btn.style.background = 'rgba(0, 0, 0, 0.5)';
+                btn.style.color = '#fff';
+            }
+        }
+
+        // MUDAR ABA
+        function mudarAba(aba) {
+            // Remover active de todos os abas e botões
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+
+            // Adicionar active à aba e botão selecionado
+            document.getElementById(aba).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // TOGGLE DE FUNÇÕES
+        function toggleFuncao(element) {
+            element.classList.toggle('active');
+        }
+
+        // SAIR
+        function sair() {
+            usuarioLogado = false;
+            document.getElementById('loginContainer').classList.remove('hidden');
+            document.getElementById('floatingPanel').classList.remove('show');
+            document.getElementById('usuario').value = '';
+            document.getElementById('senha').value = '';
+            document.getElementById('errorMessage').classList.remove('show');
+        }
+    </script>
+</body>
+</html>
