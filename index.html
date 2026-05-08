@@ -119,46 +119,65 @@
             display: block;
         }
 
-        /* PAINEL FLUTUANTE */
+        /* PAINEL FLUTUANTE - AGORA DE VERDADE */
         .floating-panel {
             position: fixed;
             bottom: 20px;
             right: 20px;
             width: 350px;
+            height: auto;
             background: rgba(20, 20, 40, 0.98);
-            border: 2px solid #00ff88;
+            border: 3px solid #00ff88;
             border-radius: 15px;
-            box-shadow: 0 0 30px rgba(0, 255, 136, 0.6);
-            z-index: 9999;
+            box-shadow: 0 0 50px rgba(0, 255, 136, 0.8), 0 0 100px rgba(0, 255, 136, 0.4);
+            z-index: 999999999 !important;
             display: none;
             flex-direction: column;
             overflow: hidden;
             backdrop-filter: blur(10px);
+            transition: all 0.2s ease-out;
+            user-select: none;
+            -webkit-user-select: none;
+            pointer-events: auto;
         }
 
         .floating-panel.show {
             display: flex;
+            animation: slideIn 0.3s ease-out;
         }
 
         .floating-panel.minimized {
-            width: 60px;
-            height: 60px;
+            width: 70px;
+            height: 70px;
             border-radius: 50%;
+            box-shadow: 0 0 40px rgba(0, 255, 136, 0.9);
         }
 
         .floating-panel.minimized .panel-content {
-            display: none;
+            display: none !important;
         }
 
         .floating-panel.minimized .panel-tabs {
-            display: none;
+            display: none !important;
         }
 
         .floating-panel.minimized .panel-header {
-            height: 60px;
+            height: 70px;
             border-radius: 50%;
             justify-content: center;
             align-items: center;
+            border: none;
+        }
+
+        .floating-panel.minimized .panel-title {
+            display: none;
+        }
+
+        .floating-panel.minimized .panel-controls {
+            gap: 0;
+            position: absolute;
+            bottom: 5px;
+            right: 5px;
         }
 
         /* HEADER DO PAINEL */
@@ -170,6 +189,8 @@
             align-items: center;
             cursor: grab;
             border-bottom: 2px solid #00ff88;
+            user-select: none;
+            -webkit-user-select: none;
         }
 
         .panel-header:active {
@@ -215,11 +236,17 @@
             align-items: center;
             font-weight: bold;
             transition: all 0.3s;
+            user-select: none;
+            -webkit-user-select: none;
         }
 
         .panel-btn:hover {
-            background: rgba(255, 255, 255, 0.2);
-            transform: scale(1.1);
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.15);
+        }
+
+        .panel-btn:active {
+            transform: scale(0.95);
         }
 
         /* ABAS */
@@ -240,6 +267,8 @@
             font-weight: bold;
             transition: all 0.3s;
             border-bottom: 3px solid transparent;
+            user-select: none;
+            -webkit-user-select: none;
         }
 
         .tab-btn.active {
@@ -278,11 +307,14 @@
             justify-content: space-between;
             align-items: center;
             transition: all 0.3s;
+            user-select: none;
+            -webkit-user-select: none;
         }
 
         .function-item:hover {
             background: rgba(0, 255, 136, 0.1);
             border-color: #00ff00;
+            transform: translateX(5px);
         }
 
         .function-name {
@@ -301,11 +333,14 @@
             cursor: pointer;
             border: 2px solid #666;
             transition: all 0.3s;
+            user-select: none;
+            -webkit-user-select: none;
         }
 
         .toggle-switch.active {
             background: #00ff88;
             border-color: #00ff88;
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.6);
         }
 
         .toggle-slider {
@@ -390,8 +425,8 @@
         @media (max-width: 480px) {
             .floating-panel {
                 width: 90%;
-                right: 5%;
-                left: 5%;
+                right: 5% !important;
+                left: auto !important;
             }
 
             .login-container {
@@ -404,11 +439,20 @@
         @keyframes slideIn {
             from {
                 opacity: 0;
-                transform: scale(0.8);
+                transform: scale(0.7) translateY(20px);
             }
             to {
                 opacity: 1;
-                transform: scale(1);
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-10px);
             }
         }
 
@@ -416,15 +460,9 @@
             animation: slideIn 0.3s ease-out;
         }
 
-        /* ESTILO PARA PAINEL SEMPRE VISÍVEL */
-        .always-on-top {
-            position: fixed;
-            z-index: 99999 !important;
-            opacity: 0.9;
-        }
-
-        .always-on-top:hover {
-            opacity: 1;
+        /* EFEITO FLUTUANTE CONTÍNUO */
+        .floating-panel.minimized {
+            animation: float 3s ease-in-out infinite;
         }
     </style>
 </head>
@@ -457,7 +495,6 @@
             <div class="panel-controls">
                 <button class="panel-btn" onclick="minimizarPainel()" title="Minimizar">−</button>
                 <button class="panel-btn" onclick="fecharPainel()" title="Fechar">✕</button>
-                <button class="panel-btn" onclick="alternarSobreOutros()" id="topBtn" title="Sempre no topo">↑</button>
             </div>
         </div>
 
@@ -529,8 +566,8 @@
                 <div class="info-section">
                     <h3>ℹ️ INFORMAÇÕES</h3>
                     <div class="info-item">
-                        <strong>Painel HS v1.0</strong><br>
-                        Desenvolvido para Free Fire
+                        <strong>Painel HS v2.0</strong><br>
+                        Painel Flutuante Melhorado
                     </div>
                     <div class="info-item">
                         <strong>Desenvolvedor:</strong><br>
@@ -538,11 +575,11 @@
                     </div>
                     <div class="info-item">
                         <strong>Status:</strong><br>
-                        ✅ Online e Funcionando
+                        ✅ Online e Flutuante
                     </div>
                     <div class="info-item">
                         <strong>Versão:</strong><br>
-                        1.0 - Free Fire Panel
+                        2.0 - Floating Panel
                     </div>
                     <button class="exit-btn" onclick="sair()">SAIR</button>
                 </div>
@@ -553,9 +590,6 @@
     <script>
         let usuarioLogado = false;
         let painelMinimizado = false;
-        let sempreNoTopo = false;
-        let posicaoX = 0;
-        let posicaoY = 0;
         let arrastandoPainel = false;
         let offsetX = 0;
         let offsetY = 0;
@@ -583,31 +617,46 @@
         function iniciarPainel() {
             const header = document.getElementById('panelHeader');
             
-            // Fazer painel arrastável
             header.addEventListener('mousedown', iniciarArrastamento);
             document.addEventListener('mousemove', arrastando);
             document.addEventListener('mouseup', pararArrastamento);
         }
 
         function iniciarArrastamento(e) {
+            if (e.target.closest('.panel-btn')) return;
+            
             arrastandoPainel = true;
             const panel = document.getElementById('floatingPanel');
             const rect = panel.getBoundingClientRect();
+            
             offsetX = e.clientX - rect.left;
             offsetY = e.clientY - rect.top;
+            
+            panel.style.cursor = 'grabbing';
         }
 
         function arrastando(e) {
             if (!arrastandoPainel) return;
+            
             const panel = document.getElementById('floatingPanel');
+            
+            let newX = e.clientX - offsetX;
+            let newY = e.clientY - offsetY;
+            
+            // Limitar movimento na tela
+            newX = Math.max(0, Math.min(newX, window.innerWidth - panel.offsetWidth));
+            newY = Math.max(0, Math.min(newY, window.innerHeight - panel.offsetHeight));
+            
             panel.style.right = 'auto';
             panel.style.bottom = 'auto';
-            panel.style.left = (e.clientX - offsetX) + 'px';
-            panel.style.top = (e.clientY - offsetY) + 'px';
+            panel.style.left = newX + 'px';
+            panel.style.top = newY + 'px';
         }
 
         function pararArrastamento() {
             arrastandoPainel = false;
+            const panel = document.getElementById('floatingPanel');
+            panel.style.cursor = 'grab';
         }
 
         // MINIMIZAR PAINEL
@@ -624,31 +673,11 @@
             painelMinimizado = false;
         }
 
-        // ALTERNAR SEMPRE NO TOPO
-        function alternarSobreOutros() {
-            const panel = document.getElementById('floatingPanel');
-            const btn = document.getElementById('topBtn');
-            
-            sempreNoTopo = !sempreNoTopo;
-            
-            if (sempreNoTopo) {
-                panel.classList.add('always-on-top');
-                btn.style.background = 'rgba(0, 255, 136, 0.5)';
-                btn.style.color = '#000';
-            } else {
-                panel.classList.remove('always-on-top');
-                btn.style.background = 'rgba(0, 0, 0, 0.5)';
-                btn.style.color = '#fff';
-            }
-        }
-
         // MUDAR ABA
         function mudarAba(aba) {
-            // Remover active de todos os abas e botões
             document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
             document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
 
-            // Adicionar active à aba e botão selecionado
             document.getElementById(aba).classList.add('active');
             event.target.classList.add('active');
         }
